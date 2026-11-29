@@ -1,6 +1,6 @@
 # Πληρώ τις προϋποθέσεις; Εφαρμογή πάνω στο πραγματικό ΜΙΤΟΣ
 
-**Online εφαρμογή:** https://despinaxafa.github.io/dx/
+**Online εφαρμογή:** https://despinaxafa.github.io/dx/ · **Παρουσίαση:** https://despinaxafa.github.io/dx/presentation/
 
 Η εφαρμογή χρησιμοποιεί τις **4.340 διαδικασίες** του Εθνικού Μητρώου Διοικητικών Διαδικασιών (ΜΙΤΟΣ), από το dataset [glossAPI/mitos](https://huggingface.co/datasets/glossAPI/mitos) (CC BY-SA 4.0). Δεν υπάρχει καμία χειρόγραφη διαδικασία. Ο πολίτης μπορεί:
 

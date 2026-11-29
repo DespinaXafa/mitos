@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Πληρώ τις προϋποθέσεις; — παρουσίαση</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Διαδραστική παρουσίαση: σκηνή 1920×1080 που κλιμακώνεται στο παράθυρο.
+   → / Space / κλικ: επόμενο · ← προηγούμενο · F: πλήρης οθόνη · Home: αρχή */
+:root{--ink:#14213d;--mute:#5d6b82;--line:#d9dee7;--blue:#1c5bb8;--blue-soft:#e8eff9;--paper:#f6f4ef;--red:#b4372c;--green:#17784a;--green-soft:#e5f4ec;--red-soft:#fbeceb}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0e1424;overflow:hidden}
+body{font-family:Commissioner,"Segoe UI",system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;background:#fff}
+.s{position:absolute;inset:0;padding:96px 120px;opacity:0;pointer-events:none;transition:opacity .35s}
+.s.on{opacity:1;pointer-events:auto}
+.s.paper{background:var(--paper)}
+.kick{font-size:24px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+h1{font-size:132px;line-height:1.02;margin:28px 0 0;font-weight:700;letter-spacing:-.02em}
+h2{font-size:58px;line-height:1.12;margin:16px 0 0;font-weight:700;letter-spacing:-.01em}
+.lead{font-size:32px;line-height:1.45;color:var(--mute);max-width:1300px;margin-top:24px}
+.row{display:flex;gap:56px}
+.num{font-size:120px;font-weight:700;line-height:1;letter-spacing:-.03em}
+.num small{font-size:56px;color:var(--mute);font-weight:600}
+.cap{font-size:26px;color:var(--mute);margin-top:12px;line-height:1.35}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{font-size:30px;line-height:1.4;padding:16px 0;border-top:1px solid var(--line)}
+ul.clean li:first-child{border-top:0}
+b{font-weight:600}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em}
+.step{opacity:0;transform:translateY(14px);transition:opacity .4s,transform .4s}
+.step.shown{opacity:1;transform:none}
+.btn{font:inherit;font-size:24px;font-weight:600;border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:12px;padding:12px 22px;cursor:pointer}
+.btn.fill{background:var(--blue);color:#fff}
+.btn:hover{filter:brightness(1.06)}
+.card{border:1px solid var(--line);border-radius:18px;background:#fff;padding:28px 32px}
+.hint{font-size:22px;color:var(--mute)}
+/* μπάρα κάτω */
+#bar{position:fixed;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08)}
+#bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+#nav{position:fixed;right:16px;bottom:14px;display:flex;gap:6px;opacity:.35;transition:opacity .2s}
+#nav:hover{opacity:1}
+#nav button{font:600 14px Commissioner,sans-serif;background:#1d2740;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+#count{color:#fff;font-size:14px;padding:8px 4px}
+.foot{position:absolute;left:120px;right:120px;bottom:44px;display:flex;justify-content:space-between;font-size:20px;color:var(--mute)}
+/* demo */
+#demo{width:1160px;height:820px;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(20,33,61,.14);background:#fff}
+/* και/ή */
+.opt{display:flex;gap:14px;align-items:flex-start;font-size:23px;line-height:1.35;border:2px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:12px;cursor:pointer;background:#fff;text-align:left;width:100%;font-family:inherit;color:inherit}
+.opt .k{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:18px}
+.opt.sel{border-color:var(--blue);background:var(--blue-soft)}
+.opt.sel .k{background:var(--blue);border-color:var(--blue);color:#fff}
+.verdict{font-size:34px;font-weight:700;border-radius:16px;padding:22px 28px;margin-top:24px}
+.verdict.ok{background:var(--green-soft);color:var(--green)}
+.verdict.no{background:var(--red-soft);color:var(--red)}
+.verdict.wait{background:var(--blue-soft);color:var(--blue)}
+.expr{font-size:44px;font-weight:700;margin-top:8px}
+.expr .t{color:var(--green)}.expr .f{color:var(--red)}.expr .u{color:var(--mute)}
+/* rules */
+input[type=range]{width:100%;accent-color:var(--blue);height:30px}
+.lbl{font-size:24px;display:flex;justify-content:space-between;margin-top:26px}
+.lbl b{font-size:34px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
+.seg button{flex:1;font:600 22px Commissioner,sans-serif;border:0;background:#fff;color:var(--mute);padding:12px;cursor:pointer}
+.seg button.on{background:var(--blue);color:#fff}
+.band{flex:1;padding:18px 20px;border-right:1px solid var(--line);transition:background .25s}
+.band:last-child{border-right:0}
+.band.act{background:var(--blue-soft)}
+.band .a{font-size:22px;color:var(--mute)}.band .r{font-size:27px;font-weight:600;margin-top:6px}
+.why li{font-size:24px;padding:10px 0;border:0;display:flex;gap:12px}
+.dot{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:700;margin-top:3px}
+/* bars */
+.bars{display:grid;grid-template-columns:240px 1fr 120px;row-gap:28px;align-items:center;font-size:28px}
+.track{height:40px;background:#eef1f6;border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:8px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.val{text-align:right;font-weight:600}
+.tabs{display:flex;gap:10px;margin-bottom:30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 -->
+<section class="s paper">
+  <div class="kick">Σύγχρονες Διαδικτυακές Υπηρεσίες · Θέμα [ΝΝ]</div>
+  <h1>Πληρώ τις<br>προϋποθέσεις;</h1>
+  <div class="lead" style="max-width:1100px">Βρίσκουμε τη διαδικασία του ΜΙΤΟΣ με δικά μας λόγια και ελέγχουμε αν τη δικαιούμαστε.</div>
+  <div style="position:absolute;left:120px;bottom:120px;font-size:30px;line-height:1.5"><b>Δέσποινα Ξάφα</b> · <b>Φωτεινή [Επώνυμο]</b><br><span style="color:var(--mute)">despinaxafa.github.io/dx</span></div>
+  <img src="img/qr.png" alt="QR της εφαρμογής" style="position:absolute;right:120px;bottom:140px;width:200px;height:200px">
+  <div style="position:absolute;right:120px;bottom:96px;width:200px;text-align:center" class="hint">ανοίξτε την στο κινητό</div>
+</section>
+
+<!-- 2 -->
+<section class="s">
+  <div class="kick">Το πρόβλημα</div>
+  <h2>Ποια διαδικασία ψάχνει αυτός ο πολίτης;</h2>
+  <div class="row" style="margin-top:70px;align-items:stretch">
+    <div style="flex:1;background:var(--paper);border-radius:20px;padding:44px 48px">
+      <div class="hint" style="font-weight:600;letter-spacing:.08em">ΑΥΤΟ ΠΟΥ ΓΡΑΦΕΙ</div>
+      <div style="font-size:42px;line-height:1.35;margin-top:18px">«χρειάζομαι χαρτί από τη ΔΥΠΑ ότι είμαι άνεργος για να εξυπηρετούμαι δωρεάν σε γιατρό και φάρμακα»</div>
+    </div>
+    <div class="step" style="display:flex;align-items:center;font-size:64px;color:var(--blue)">→</div>
+    <div class="step" style="flex:1;border:2px solid var(--blue);border-radius:20px;padding:44px 48px">
+      <div class="hint" style="font-weight:600;letter-spacing:.08em;color:var(--blue)">ΑΥΤΟ ΠΟΥ ΥΠΑΡΧΕΙ</div>
+      <div style="font-size:42px;line-height:1.35;margin-top:18px;font-weight:600">Βεβαίωση ανεργίας για παροχή ιατροφαρμακευτικής περίθαλψης</div>
+      <div style="font-size:26px;color:var(--mute);margin-top:16px">ΜΙΤΟΣ 374859 · 4 προϋποθέσεις · 5 βήματα</div>
+    </div>
+  </div>
+  <div class="row step" style="margin-top:72px;gap:0;font-size:34px">
+    <div style="flex:1"><b style="color:var(--blue)">1</b>&nbsp; Ποια διαδικασία;</div>
+    <div style="flex:1"><b style="color:var(--blue)">2</b>&nbsp; Τη δικαιούμαι;</div>
+    <div style="flex:1"><b style="color:var(--blue)">3</b>&nbsp; Πώς γίνεται;</div>
+  </div>
+  <div class="foot"><span>Πρώτα ρωτάμε το κοινό, μετά αποκαλύπτουμε</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="s paper">
+  <div class="kick">Δεδομένα</div>
+  <h2>Όλο το ΜΙΤΟΣ, όπως είναι</h2>
+  <div class="lead">Dataset glossAPI/mitos (CC BY-SA 4.0). Καμία διαδικασία γραμμένη από εμάς, καμία δική μας λέξη-κλειδί.</div>
+  <div class="row" style="margin-top:90px;gap:48px">
+    <div style="flex:1"><div class="num" data-count="4340">0</div><div class="cap">διαδικασίες,<br>όλες στην εφαρμογή</div></div>
+    <div style="flex:1"><div class="num" data-count="382">0</div><div class="cap">χωρίς προϋποθέσεις:<br>η εφαρμογή το λέει ρητά</div></div>
+    <div style="flex:1"><div class="num" data-count="1037">0</div><div class="cap">συνδέσεις «εναλλακτική του…»<br>στις προϋποθέσεις</div></div>
+    <div style="flex:1"><div class="num" style="color:var(--red)" data-count="78">0</div><div class="cap">εναλλακτικές χωρίς σύνδεση:<br>σημειώνονται στον χρήστη</div></div>
+  </div>
+  <div class="foot"><span>Πληρώ τις προϋποθέσεις;</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="s">
+  <div class="kick">Πώς είναι φτιαγμένη</div>
+  <h2>Μία στατική σελίδα, χωρίς server</h2>
+  <div class="row" style="margin-top:56px;align-items:center">
+    <img src="img/arch.jpg" alt="Αρχιτεκτονική" style="width:1080px;border-radius:12px">
+    <ul class="clean" style="flex:1">
+      <li class="step"><b>Μία φορά</b> σε Python: ΜΙΤΟΣ → <span class="mono">procs.json</span> + embeddings</li>
+      <li class="step"><b>Σε κάθε χρήση</b> όλα στον browser: αναζήτηση, ερωτήσεις, κανόνες</li>
+      <li class="step"><b>GitHub Pages</b>: ανοίγει από οποιοδήποτε κινητό</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Πληρώ τις προϋποθέσεις;</span><span>4</span></div>
+</section>
+
+<!-- 5 live demo -->
+<section class="s paper" data-demo>
+  <div class="row" style="height:100%;align-items:center">
+    <div style="width:500px">
+      <div class="kick">Ζωντανά · 1 Ποια διαδικασία;</div>
+      <h2 style="font-size:52px">Γράφεις όπως μιλάς</h2>
+      <div class="lead" style="font-size:28px">Η πραγματική εφαρμογή, εδώ μέσα. Λέξεις και σημασία σε μία κατάταξη, μόνο σε τίτλο και περιγραφή.</div>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:40px;align-items:flex-start">
+        <button class="btn fill" data-q="χρειάζομαι χαρτί από τη ΔΥΠΑ ότι είμαι άνεργος για να εξυπηρετούμαι δωρεάν σε γιατρό και φάρμακα">Η ερώτηση του πολίτη</button>
+        <button class="btn" data-q="έχασα το διαβατήριό μου ή μου το έκλεψαν">«έχασα το διαβατήριο»</button>
+        <button class="btn" data-go="374859">Άνοιγμα της 374859</button>
+      </div>
+      <div class="hint" style="margin-top:28px">Μπορείτε και να γράψετε ό,τι θέλετε μέσα στην εφαρμογή.</div>
+    </div>
+    <iframe id="demo" title="Η εφαρμογή" data-src="../"></iframe>
+  </div>
+</section>
+
+<!-- 6 και/ή -->
+<section class="s">
+  <div class="kick">2 · Τη δικαιούμαι;</div>
+  <h2>Το «και / ή» το ορίζει το ίδιο το ΜΙΤΟΣ</h2>
+  <div class="row" style="margin-top:44px;align-items:flex-start">
+    <div style="flex:1.25">
+      <div class="hint">Βεβαίωση χρόνου ανεργίας · 732020 · πατήστε για να απαντήσετε</div>
+      <div class="card" style="margin-top:16px">
+        <div style="font-size:26px;font-weight:600">Ερώτηση 1 · ισχύει τουλάχιστον ένα;</div>
+        <button class="opt" data-g="1" data-v="1"><span class="k">1</span>Ο αιτών να είναι άνεργος (έκδοση βεβαίωσης για τη δεδομένη χρονική στιγμή).</button>
+        <button class="opt" data-g="1" data-v="2"><span class="k">2</span>Ο αιτών να υπήρξε άνεργος στο παρελθόν και για συγκεκριμένο χρονικό διάστημα.</button>
+        <button class="opt" data-g="1" data-v="0"><span class="k">✕</span>Κανένα από αυτά</button>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <div style="font-size:26px;font-weight:600">Ερώτηση 2 · προϋπόθεση 3</div>
+        <div style="font-size:22px;color:var(--mute);margin-top:6px">Για ψηφιακή υποβολή: κωδικοί Taxisnet ή ΔΥΠΑ.</div>
+        <div style="display:flex;gap:12px">
+          <button class="opt" data-g="2" data-v="1" style="width:auto"><span class="k">✓</span>Ναι</button>
+          <button class="opt" data-g="2" data-v="0" style="width:auto"><span class="k">✕</span>Όχι</button>
+          <button class="opt" data-g="2" data-v="na" style="width:auto"><span class="k">–</span>Δεν με αφορά</button>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1">
+      <div class="hint">Η λογική που βγαίνει από τα πεδία</div>
+      <div class="expr" id="expr"></div>
+      <div class="verdict wait" id="ao-v">Απαντήστε στις δύο ερωτήσεις</div>
+      <ul class="clean" style="margin-top:30px">
+        <li style="font-size:25px">Η <span class="mono">conditions_alternative_of</span> ενώνει την 2 με την 1</li>
+        <li style="font-size:25px">Το κείμενο κάθε ερώτησης είναι <b>αυτούσιο</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7 rules -->
+<section class="s paper">
+  <div class="kick">Rules as Code · ΜΙΤΟΣ 374859</div>
+  <h2>Τέσσερις κανόνες, όσες και οι προϋποθέσεις</h2>
+  <div class="row" style="margin-top:44px;align-items:flex-start">
+    <div style="width:820px">
+      <div style="display:flex;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff">
+        <div class="band" id="b1"><div class="a">έως 29 · κανόνας 1</div><div class="r">≥ 2 μήνες</div></div>
+        <div class="band" id="b2"><div class="a">30–55 · κανόνας 2</div><div class="r">12 μήνες συνεχώς</div></div>
+        <div class="band" id="b3"><div class="a">56+ · κανόνας 3</div><div class="r">12 μήνες συνεχώς</div></div>
+      </div>
+      <div class="hint" style="margin-top:12px">+ κανόνας 4: για ψηφιακή υποβολή, κωδικοί ΔΥΠΑ ή Taxisnet</div>
+      <ul class="clean" style="margin-top:34px">
+        <li><b>Κανένας κανόνας</b> που δεν γράφεται στις προϋποθέσεις</li>
+        <li><b>12 παραδείγματα στα όρια</b>: 29/30, 55/56, 1/2 και 11/12 μήνες</li>
+        <li><b>14 / 14 tests</b> περνούν· ίδιοι κανόνες σε Python και εδώ</li>
+      </ul>
+    </div>
+    <div class="card" style="flex:1">
+      <div class="lbl"><span>Ηλικία</span><b id="ageV">30</b></div>
+      <input type="range" id="age" min="16" max="70" value="30" aria-label="Ηλικία">
+      <div class="lbl"><span>Μήνες εγγραφής στη ΔΥΠΑ</span><b id="monV">11</b></div>
+      <input type="range" id="mon" min="0" max="24" value="11" aria-label="Μήνες εγγραφής">
+      <div class="lbl" style="margin-top:22px"><span>Συνεχής εγγραφή</span><span>Ψηφιακή υποβολή με κωδικούς</span></div>
+      <div style="display:flex;gap:16px">
+        <div class="seg" style="flex:1" data-k="cont"><button class="on" data-v="1">Ναι</button><button data-v="0">Όχι</button></div>
+        <div class="seg" style="flex:1" data-k="codes"><button class="on" data-v="1">Ναι</button><button data-v="0">Όχι</button></div>
+      </div>
+      <div class="verdict" id="racV"></div>
+      <ul class="clean why" id="racWhy"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 8 search eval -->
+<section class="s">
+  <div class="kick">Αξιολόγηση · 20 ερωτήσεις πολιτών</div>
+  <h2>Η σωστή διαδικασία στις 5 πρώτες: 8 στις 20</h2>
+  <div class="row" style="margin-top:56px">
+    <div style="width:960px">
+      <div class="tabs">
+        <button class="btn fill" data-m="h5">Στις 5 πρώτες</button>
+        <button class="btn" data-m="h1">1η θέση</button>
+        <button class="btn" data-m="h10">Στις 10 πρώτες</button>
+      </div>
+      <div class="bars" id="bars"></div>
+      <div class="hint" style="margin-top:28px">Οι σωστές απαντήσεις ορίστηκαν πριν τρέξει η αναζήτηση. Η κλίμακα φτάνει τις 20/20.</div>
+    </div>
+    <div style="flex:1">
+      <div class="hint" style="font-weight:600;letter-spacing:.08em">ΠΟΥ ΧΑΝΕΙ</div>
+      <ul class="clean" style="margin-top:8px">
+        <li class="step">«δεν έχω καταδίκες» → ποινικό μητρώο στη θέση <b>1.701</b></li>
+        <li class="step">«πούλησα το αυτοκίνητο» → 1η η μεταβίβαση <b>φορτηγού</b></li>
+        <li class="step">«πέθανε ο πατέρας μου» → 1η μια επίσης σωστή διαδικασία, που μετρά λάθος</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 9 questionnaire eval -->
+<section class="s paper">
+  <div class="kick">Αξιολόγηση · 20 τυχαίες διαδικασίες</div>
+  <h2>Οι ερωτήσεις λένε ό,τι και το ΜΙΤΟΣ</h2>
+  <div class="row" style="margin-top:80px;gap:0">
+    <div style="flex:1"><div class="num"><span data-count="19">0</span><small>/20</small></div><div class="cap">σωστό «και / ή»<br>κατά το νόημα</div></div>
+    <div style="flex:1"><div class="num"><span data-count="16">0</span><small>/18</small></div><div class="cap">ερωτήσεις πιστές στην προϋπόθεση<br>(+2 μερικώς)</div></div>
+    <div style="flex:1"><div class="num"><span data-count="20">0</span><small>/20</small></div><div class="cap">λογική ίδια με τα πεδία<br>(έλεγχος με κώδικα)</div></div>
+  </div>
+  <ul class="clean" style="margin-top:70px;max-width:1500px">
+    <li class="step"><b>Το 1 λάθος είναι στα δεδομένα:</b> η 241978 λέει «ή» στο κείμενο, αλλά τα πεδία όχι</li>
+    <li class="step"><b>Τα 2 «μερικώς»:</b> «προϋποθέσεις» που είναι έγγραφα του φορέα, όχι κάτι που ελέγχει ο πολίτης</li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section class="s">
+  <div class="kick">Επόμενα βήματα</div>
+  <h2>Οι ερωτήσεις δουλεύουν· η αναζήτηση θέλει δουλειά</h2>
+  <div class="row" style="margin-top:56px">
+    <ul class="clean" style="flex:1">
+      <li class="step">Reranker ή μεγαλύτερο μοντέλο για το χάσμα λεξιλογίου, με νέο σετ ερωτήσεων</li>
+      <li class="step">Κανόνες για τις συχνότερες διαδικασίες</li>
+      <li class="step">Αναφορά των ασυνεπειών στο ΜΙΤΟΣ</li>
+    </ul>
+  </div>
+  <div style="position:absolute;left:120px;bottom:110px;font-size:52px;font-weight:700">Ευχαριστούμε · ερωτήσεις;</div>
+  <div style="position:absolute;left:120px;bottom:70px" class="hint">despinaxafa.github.io/dx · github.com/DespinaXafa/dx</div>
+  <img src="img/qr.png" alt="QR της εφαρμογής" style="position:absolute;right:120px;bottom:70px;width:180px;height:180px">
+</section>
+</div>
+
+<div id="bar"><i></i></div>
+<div id="nav"><button id="prev" aria-label="Προηγούμενη">←</button><span id="count"></span><button id="next" aria-label="Επόμενη">→</button><button id="fs">Πλήρης οθόνη</button></div>
+
+<script type="module">
+import { RAC } from "../rac.js";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const stage = $("#stage"), slides = $$(".s");
+let cur = 0;
+
+/* κλιμάκωση σκηνής */
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener("resize", fit); fit();
+
+/* πλοήγηση με βήματα */
+function steps(i) { return [...slides[i].querySelectorAll(".step")]; }
+function show(i, fromEnd = false) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  steps(cur).forEach(e => e.classList.toggle("shown", fromEnd));
+  $("#count").textContent = `${cur + 1} / ${slides.length}`;
+  $("#bar i").style.width = `${(cur + 1) / slides.length * 100}%`;
+  history.replaceState(null, "", "#s" + (cur + 1));
+  enter(slides[cur]);
+}
+function next() { const h = steps(cur).find(e => !e.classList.contains("shown")); if (h) h.classList.add("shown"); else show(cur + 1); }
+function prev() { const v = steps(cur).filter(e => e.classList.contains("shown")); if (v.length) v.at(-1).classList.remove("shown"); else show(cur - 1, true); }
+addEventListener("keydown", e => {
+  if (e.target.closest("input,textarea")) return;
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); next(); }
+  if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); prev(); }
+  if (e.key === "Home") show(0);
+  if (e.key === "f" || e.key === "F") toggleFs();
+});
+stage.addEventListener("click", e => { if (!e.target.closest("button,input,iframe,a,.opt,.seg")) next(); });
+$("#next").onclick = next; $("#prev").onclick = prev;
+function toggleFs() { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); }
+$("#fs").onclick = toggleFs;
+
+/* μετρητές που ανεβαίνουν */
+function enter(s) {
+  s.querySelectorAll("[data-count]").forEach(el => {
+    const n = +el.dataset.count, t0 = performance.now();
+    const tick = t => { const p = Math.min(1, (t - t0) / 900), v = Math.round(n * (1 - (1 - p) ** 3)); el.textContent = v.toLocaleString("el-GR"); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  if (s.contains($("#bars"))) drawBars(mode);
+  const f = s.querySelector("iframe[data-src]"); if (f && !f.src) f.src = f.dataset.src;
+}
+
+/* ζωντανό demo: ίδια προέλευση, άρα γεμίζουμε το πεδίο της εφαρμογής */
+const demo = $("#demo");
+$$("[data-q]").forEach(b => b.onclick = () => {
+  const d = demo.contentDocument; if (!d) return;
+  d.location.hash = ""; const q = d.getElementById("q");
+  if (!q || q.disabled) return;
+  q.value = b.dataset.q; d.getElementById("sf").requestSubmit();
+});
+$$("[data-go]").forEach(b => b.onclick = () => { if (demo.contentWindow) demo.contentWindow.location.hash = "p-" + b.dataset.go; });
+
+/* και/ή για την 732020: (1 ή 2) και 3 */
+const ans = { 1: null, 2: null };
+$$(".opt[data-g]").forEach(b => b.onclick = () => {
+  const g = b.dataset.g; ans[g] = b.dataset.v;
+  $$(`.opt[data-g="${g}"]`).forEach(x => x.classList.toggle("sel", x === b));
+  andOr();
+});
+function andOr() {
+  const g1 = ans[1] === null ? null : ans[1] !== "0", g2 = ans[2] === null ? null : ans[2] !== "0";
+  const c = v => v === null ? "u" : v ? "t" : "f";
+  const one = ans[1] === "1", two = ans[1] === "2";
+  $("#expr").innerHTML = `(<span class="${ans[1] === null ? "u" : one ? "t" : "f"}">1</span> ή <span class="${ans[1] === null ? "u" : two ? "t" : "f"}">2</span>) και <span class="${c(g2)}">3</span>`;
+  const v = $("#ao-v");
+  if (g1 === false || g2 === false) { v.className = "verdict no"; v.textContent = "Δεν πληρούνται οι προϋποθέσεις"; }
+  else if (g1 && g2 !== null) { v.className = "verdict ok"; v.textContent = ans[2] === "na" ? "Πληρούνται (η 3 δεν σας αφορά)" : "Πληρούνται οι προϋποθέσεις"; }
+  else { v.className = "verdict wait"; v.textContent = "Απαντήστε στις δύο ερωτήσεις"; }
+}
+andOr();
+
+/* Rules as Code: οι ίδιοι κανόνες με την εφαρμογή (../rac.js) */
+const F = { cont: true, codes: true };
+$$(".seg[data-k]").forEach(s => s.querySelectorAll("button").forEach(b => b.onclick = () => {
+  F[s.dataset.k] = b.dataset.v === "1"; s.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); rac();
+}));
+$("#age").oninput = rac; $("#mon").oninput = rac;
+function rac() {
+  const age = +$("#age").value, months = +$("#mon").value;
+  $("#ageV").textContent = age; $("#monV").textContent = months;
+  const a = { age, months, reg: months > 0, cont: F.cont, digital: true, codes: F.codes };
+  ["b1", "b2", "b3"].forEach((id, i) => $("#" + id).classList.toggle("act", [age <= 29, age >= 30 && age <= 55, age >= 56][i]));
+  const res = RAC["374859"].filter(r => r.applies(a)).map(r => ({ r, ok: r.check(a) })), ok = res.every(x => x.ok);
+  const v = $("#racV"); v.className = "verdict " + (ok ? "ok" : "no");
+  v.textContent = ok ? "Πληροίτε τις προϋποθέσεις" : "Δεν πληροίτε ακόμα τις προϋποθέσεις";
+  $("#racWhy").innerHTML = res.map(x => `<li><span class="dot" style="background:${x.ok ? "var(--green)" : "var(--red)"}">${x.ok ? "✓" : "✕"}</span><span>${x.ok ? x.r.ok : x.r.no} <span style="color:var(--mute)">(προϋπόθεση ${x.r.c})</span></span></li>`).join("");
+}
+rac();
+
+/* αξιολόγηση αναζήτησης (eval/search_results.csv) */
+const M = { h1: [2, 4, 5], h5: [5, 8, 8], h10: [7, 10, 8] }, names = ["Λέξεις", "Σημασιολογική", "Υβριδική (εφαρμογή)"], col = ["#b8c3d6", "#7f97c0", "var(--blue)"];
+let mode = "h5";
+$("#bars").innerHTML = names.map((n, i) => `<div style="${i === 2 ? "font-weight:600" : ""}">${n}</div><div class="track"><i style="background:${col[i]}"></i></div><div class="val"></div>`).join("");
+function drawBars(m) {
+  mode = m; const vals = M[m];
+  $$("#bars .track i").forEach((e, i) => { e.style.width = "0"; requestAnimationFrame(() => requestAnimationFrame(() => e.style.width = vals[i] / 20 * 100 + "%")); });
+  $$("#bars .val").forEach((e, i) => e.textContent = vals[i] + "/20");
+  $$("[data-m]").forEach(b => b.classList.toggle("fill", b.dataset.m === m));
+}
+$$("[data-m]").forEach(b => b.onclick = () => drawBars(b.dataset.m));
+
+show(Math.max(0, (+location.hash.replace("#s", "") || 1) - 1));
+</script>
+</body>
+</html>
