@@ -164,6 +164,7 @@ tests/                          tests (pytest + έλεγχος JS)
 eval/                           ερωτήσεις, δείγμα, αποτελέσματα
 scripts/                        αξιολόγηση, εξαγωγή δεδομένων web
 tools/                          μοντέλο e5 (ONNX), embeddings, λήψη δεδομένων
+PROMPTS.md                      τα βασικά prompts προς τον coding agent
 ```
 
 ## Πώς τρέχει
